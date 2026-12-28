@@ -175,6 +175,8 @@ Com os dois serviços instalados, crie o atalho **Ligar telas LCD**, com ícone 
 ~/lcd-telas/scripts/telas.sh atalho
 ```
 
+Se o hongtai-panel estiver instalado, o mesmo comando cria também **Painel LCD (Round5)**, que abre a interface de personalização do Round5, com ícone próprio e fixado na dock.
+
 O mesmo script funciona no terminal com `ligar` ou `desligar`.
 
 ## Protocolos (resumo)
