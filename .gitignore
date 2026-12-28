@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.python-version
+# Temas, vídeos e fontes do VMAX têm direitos dos autores: cada um copia os seus do Windows.
+temas-vmax/*
+!temas-vmax/LEIAME.md

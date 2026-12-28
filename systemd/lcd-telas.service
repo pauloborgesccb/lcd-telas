@@ -1,0 +1,15 @@
+[Unit]
+Description=Telas LCD USB 33c3 (lcd-telas)
+After=graphical-session.target
+
+[Service]
+WorkingDirectory=%h/lcd-telas
+# Troque "Rei" pelo nome de um tema seu (veja: python -m lcd_telas --listar-temas).
+# Sem --tema, o Liketec usa o layout embutido de telemetria.
+ExecStart=%h/lcd-telas/.venv/bin/python -m lcd_telas --so liketec --tema Rei --fps 30
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target
