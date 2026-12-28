@@ -36,6 +36,14 @@ publicar() {
         sed -i "\$ s/^]\$/    \"$1\",\\n]/" "$favoritos"
         echo "Fixado na dock do COSMIC: $1"
     fi
+    if command -v gsettings >/dev/null && gsettings list-keys org.gnome.shell 2>/dev/null | grep -qx favorite-apps; then
+        atuais=$(gsettings get org.gnome.shell favorite-apps)
+        case "$atuais" in
+            *"'$1.desktop'"*) ;;
+            "@as []") gsettings set org.gnome.shell favorite-apps "['$1.desktop']" && echo "Fixado na dock do GNOME: $1" ;;
+            *) gsettings set org.gnome.shell favorite-apps "${atuais%]}, '$1.desktop']" && echo "Fixado na dock do GNOME: $1" ;;
+        esac
+    fi
     echo "Atalho criado: $entrada"
 }
 

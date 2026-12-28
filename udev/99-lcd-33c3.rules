@@ -1,1 +1,4 @@
-SUBSYSTEM=="tty", ATTRS{idVendor}=="33c3", MODE="0666"
+# Telas LCD USB de vendor 33c3: Liketec/VMAX (f101) e HONGTAI (7791, 7792).
+SUBSYSTEM=="tty", ATTRS{idVendor}=="33c3", MODE="0666", TAG+="uaccess"
+# Link fixo que o serviço do hongtai-panel espera antes de subir.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="33c3", ATTRS{idProduct}=="7791|7792", SYMLINK+="hongtai-panel"
