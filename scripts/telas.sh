@@ -79,7 +79,7 @@ atalho_liketec() {
 Type=Application
 Name=Painel LCD (Liketec)
 Comment=Escolhe o tema e as opções da tela do gabinete (lcd-telas)
-Exec=env PYTHONPATH="$raiz" $py -m lcd_telas.gui
+Exec="$raiz/scripts/painel-liketec"
 Icon=$icone
 Terminal=false
 Categories=System;Monitor;

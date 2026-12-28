@@ -1,0 +1,5 @@
+#!/bin/sh
+# Abre a janela "Painel LCD (Liketec)" no Python da distro, que tem o GTK4.
+raiz=$(dirname "$(dirname "$(readlink -f "$0")")")
+py=$( [ -x /usr/bin/python3 ] && echo /usr/bin/python3 || command -v python3 )
+PYTHONPATH="$raiz${PYTHONPATH:+:$PYTHONPATH}" exec "$py" -m lcd_telas.gui "$@"
