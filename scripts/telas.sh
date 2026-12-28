@@ -21,8 +21,13 @@ case "${1:-ligar}" in
         avisar "Telas desligadas"
         ;;
     atalho)
-        # Cria "Ligar telas LCD" no menu e na área de trabalho, com "Desligar" no clique direito.
+        # Cria "Ligar telas LCD" no menu, na área de trabalho e na dock do COSMIC,
+        # com "Desligar" no clique direito.
         script=$(readlink -f "$0")
+        icones="$HOME/.local/share/icons/hicolor/scalable/apps"
+        mkdir -p "$icones"
+        cp "$(dirname "$script")/../assets/telas-lcd.svg" "$icones/telas-lcd.svg"
+        gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
         entrada="$HOME/.local/share/applications/telas-lcd.desktop"
         mkdir -p "$(dirname "$entrada")"
         cat > "$entrada" <<FIM
@@ -31,7 +36,7 @@ Type=Application
 Name=Ligar telas LCD
 Comment=Liga o Liketec (lcd-telas) e o Round5 (hongtai-panel)
 Exec="$script" ligar
-Icon=video-display
+Icon=telas-lcd
 Terminal=false
 Categories=System;Monitor;
 Actions=desligar;
@@ -45,6 +50,12 @@ FIM
         if [ -d "$mesa" ]; then
             cp "$entrada" "$mesa/" && chmod +x "$mesa/telas-lcd.desktop"
             gio set "$mesa/telas-lcd.desktop" metadata::trusted true 2>/dev/null || true
+        fi
+        favoritos="$HOME/.config/cosmic/com.system76.CosmicAppList/v1/favorites"
+        if [ -f "$favoritos" ] && ! grep -q '"telas-lcd"' "$favoritos"; then
+            # Lista RON: entra como último item antes do "]" final.
+            sed -i '$ s/^]$/    "telas-lcd",\n]/' "$favoritos"
+            echo "Fixado na dock do COSMIC"
         fi
         echo "Atalho criado: $entrada"
         ;;

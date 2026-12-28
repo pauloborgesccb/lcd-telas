@@ -169,7 +169,7 @@ Ou só o `lcd-telas`, sem `--so`, com o layout simples dele no Round5.
 
 ### Atalho para ligar e desligar
 
-Com os dois serviços instalados, crie o atalho **Ligar telas LCD** no menu de aplicativos e na área de trabalho (clique direito: **Desligar telas LCD**):
+Com os dois serviços instalados, crie o atalho **Ligar telas LCD**, com ícone próprio, no menu de aplicativos, na área de trabalho e fixado na dock do COSMIC (clique direito: **Desligar telas LCD**):
 
 ```bash
 ~/lcd-telas/scripts/telas.sh atalho
