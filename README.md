@@ -16,7 +16,29 @@ O que este projeto faz:
 - **Liketec:** toca os **temas do VMAX** que você já tem no Windows (vídeo de fundo, textos, barras, imagens e visualizador de áudio), com telemetria real do Linux e textos traduzidos para português. Sem tema, mostra um painel próprio de CPU, GPU, memória, rede e relógio.
 - **Round5:** fica com o [hongtai-panel](https://github.com/pauloborgesccb/hongtai-panel) (fork com rotação de 180° corrigida e interface em português), que tem interface gráfica com fundo em imagem ou vídeo, layouts e cores. O `lcd-telas` também tem um layout simples para o Round5, se preferir um processo só.
 
+## Instalação rápida
+
+Funciona em qualquer distro com **systemd**. O instalador reconhece `apt` (Debian, Ubuntu, Mint, Pop!_OS), `dnf` (Fedora), `pacman` (Arch, Manjaro) e `zypper` (openSUSE). Foi testado no Pop!_OS 24.04; nas outras os nomes de pacote seguem a documentação de cada distro, mas não foram testados.
+
+```bash
+git clone https://github.com/pauloborgesccb/lcd-telas.git ~/lcd-telas
+cd ~/lcd-telas
+./instalar.sh
+```
+
+Ele instala os pacotes (pede a senha do sudo), a regra udev, o ambiente Python, o serviço do Liketec, o hongtai-panel para o Round5 e os atalhos. Depois de copiar os temas do VMAX (seção 3), rode de novo escolhendo o tema e, se quiser, a cidade da previsão do tempo:
+
+```bash
+./instalar.sh --tema "Nome do tema" --clima "Sua cidade"
+```
+
+Opções: `--sem-round5` (o `lcd-telas` cuida das duas telas), `--sem-sistema` (pula pacotes e udev, sem sudo), `--fps N`. Rodar de novo é seguro.
+
+As seções abaixo descrevem a instalação manual, passo a passo.
+
 ## 1. Pré-requisitos
+
+No Debian e derivados (nas outras distros, veja `pacotes()` em `instalar.sh`):
 
 ```bash
 sudo apt install python3-venv ffmpeg pulseaudio-utils fontconfig
@@ -95,6 +117,7 @@ Os temas, vídeos e fontes do VMAX são dos autores deles e **não** vêm neste 
 | `--fps N` | 15 | quadros por segundo do tema (a tela aguenta 30) |
 | `--idioma pt\|original` | `pt` | traduz títulos e dia da semana do tema |
 | `--disco LETRA=PONTO` | `C=/` | o que os campos "Disco C/D/E/F" medem (repetível) |
+| `--clima CIDADE` | nenhum | mínima e máxima do dia pelo [Open-Meteo](https://open-meteo.com) ("Cidade" ou "lat,lon") |
 | `--vmax-rotacao GRAUS` | 90 | rotação do Liketec (a tela é 462×1920 em pé) |
 | `--so liketec\|round5` | as duas | roda só uma tela |
 | `--intervalo S` | 1.0 | segundos entre leituras de sensores |
@@ -126,7 +149,8 @@ systemctl --user restart lcd-telas
 | `AudioVisualizerControl` | ok, espectro do áudio que está tocando |
 | CPU/GPU: uso, temperatura, frequência; potência da GPU | ok |
 | Potência da CPU (`CpuTEC`) | `--`: o RAPL do kernel só é legível pelo root |
-| Clima (`LowWeather`, `Heightweather`) | `--`: vem de serviço online do VMAX |
+| Clima (`LowWeather`, `Heightweather`) | com `--clima`, pelo Open-Meteo (gratuito, sem chave; só a cidade sai da máquina) |
+| Data (`CurrentDates`) | `dd/mm/aaaa` em português, `aaaa.mm.dd` com `--idioma original` |
 | Disco C/D/E/F | conforme `--disco` |
 
 Quando a fonte do tema não tem um caractere acentuado (ex.: `ç` na fonte pixelada do ROG FANS), o texto sai sem o acento em vez de um quadrado.
@@ -142,17 +166,7 @@ git clone https://github.com/pauloborgesccb/hongtai-panel.git ~/apps/hongtai-pan
 cd ~/apps/hongtai-panel && ./install.sh
 ```
 
-Se o `install.sh` falhar no `pip install --user` (Python do sistema marcado como "externally managed", PEP 668), rode direto do clone com um wrapper, já que as dependências vieram pelo apt:
-
-```bash
-mkdir -p ~/.local/bin
-cat > ~/.local/bin/hongtai-panel <<'EOF'
-#!/bin/sh
-PYTHONPATH="$HOME/apps/hongtai-panel" exec /usr/bin/python3 -c 'import sys; from hongtai_panel.cli import main; sys.exit(main())' "$@"
-EOF
-chmod +x ~/.local/bin/hongtai-panel
-hongtai-panel info
-```
+Se o Python do sistema recusar o `pip install --user` (PEP 668, "externally managed"), o `install.sh` do fork instala um wrapper que roda direto do clone, já que as dependências vieram da distro. Ele prefere o `/usr/bin/python3` a shims de pyenv/conda, que não enxergam o GTK.
 
 Depois abra **Painel LCD** no menu (ou `hongtai-panel gui`) para escolher layout, cores e fundo.
 
