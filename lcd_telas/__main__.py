@@ -68,6 +68,8 @@ def main() -> None:
     p.add_argument("--idioma", choices=["pt", "original"], default="pt", help="textos do tema VMAX")
     p.add_argument("--disco", action="append", default=["C=/"], metavar="LETRA=PONTO",
                    help="mapeia DiskXUsed do VMAX para um ponto de montagem (repetível)")
+    p.add_argument("--contorno", action=argparse.BooleanOptionalAction,
+                   help="contorno de contraste nos textos do tema (padrão: ligado)")
     p.add_argument("--clima", metavar="CIDADE", help='mínima e máxima do dia pelo Open-Meteo ("Cidade" ou "lat,lon")')
     p.add_argument("--listar-temas", action="store_true")
     # O arquivo de configuração (editado pela janela) vira o padrão; a linha de comando passa por cima.
@@ -85,7 +87,7 @@ def main() -> None:
     layout_vmax = layout_liketec
     if args.tema:
         try:
-            layout_vmax = TemaVmax(args.tema, args.fps, args.idioma)
+            layout_vmax = TemaVmax(args.tema, args.fps, args.idioma, args.contorno)
         except FileNotFoundError as e:
             log.warning("%s; usando o painel embutido", e)
     estado = Estado()

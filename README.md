@@ -111,7 +111,7 @@ Os temas, vídeos e fontes do VMAX são dos autores deles e **não** vêm neste 
 
 ### Painel LCD (Liketec)
 
-Janela para configurar a tela do gabinete, no estilo do VMAX: escolhe o tema com prévia, quadros por segundo, idioma dos textos, cidade do clima, discos e orientação, e tem o botão **Importar do Windows…** para copiar os temas da pasta `AppData/Local/Vmax/themes`. **Aplicar** salva e reinicia o serviço.
+Janela para configurar a tela do gabinete, no estilo do VMAX: escolhe o tema com prévia, quadros por segundo, idioma dos textos, contorno nos textos, cidade do clima, discos e orientação, e tem o botão **Importar do Windows…** para copiar os temas da pasta `AppData/Local/Vmax/themes`. **Aplicar** salva e reinicia o serviço.
 
 Abra pelo menu (**Painel LCD (Liketec)**, criado por `scripts/telas.sh atalho`) ou:
 
@@ -130,6 +130,7 @@ Ficam em `~/.config/lcd-telas/config.json` (o arquivo que a janela edita). Na li
 | `--tema NOME` | nenhum | tema VMAX da pasta `temas-vmax/` |
 | `--fps N` | 15 | quadros por segundo do tema (30 funciona, mas 15 é o padrão por segurança) |
 | `--idioma pt\|original` | `pt` | traduz títulos e dia da semana do tema |
+| `--contorno` / `--no-contorno` | ligado | borda clara ou escura em volta dos textos, para ler sobre qualquer fundo |
 | `--disco LETRA=PONTO` | `C=/` | o que os campos "Disco C/D/E/F" medem (repetível) |
 | `--clima CIDADE` | nenhum | mínima e máxima do dia pelo [Open-Meteo](https://open-meteo.com) ("Cidade" ou "lat,lon") |
 | `--vmax-rotacao GRAUS` | 90 | rotação do Liketec (a tela é 462×1920 em pé) |

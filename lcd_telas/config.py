@@ -12,6 +12,7 @@ PADRAO = {
     "tema": None,          # nome da pasta em temas-vmax/; None = painel embutido
     "fps": 15,
     "idioma": "pt",        # "pt" ou "original"
+    "contorno": True,      # contorno de contraste nos textos dos temas
     "clima": None,         # "Cidade" ou "lat,lon"
     "disco": ["C=/"],      # LETRA=PONTO para os campos Disco C/D/E/F dos temas
     "vmax_rotacao": 90,

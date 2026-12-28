@@ -123,6 +123,11 @@ class Janela(Gtk.ApplicationWindow):
         self.idioma.connect("notify::selected", lambda *_: self._atualizar_previa())
         caixa.append(linha("Textos", self.idioma, "Títulos e dia da semana em português ou como vieram no tema"))
 
+        self.contorno = Gtk.Switch(active=self.cfg["contorno"], halign=Gtk.Align.START)
+        self.contorno.connect("notify::active", lambda *_: self._atualizar_previa())
+        caixa.append(linha("Contorno nos textos", self.contorno,
+                           "Borda clara ou escura em volta das letras, para ler sobre qualquer fundo"))
+
         self.clima = Gtk.Entry(text=self.cfg["clima"] or "", placeholder_text="ex.: Brasília (vazio desliga)")
         caixa.append(linha("Cidade do clima", self.clima, "Mínima e máxima do dia pelo Open-Meteo; precisa de internet"))
 
@@ -147,6 +152,7 @@ class Janela(Gtk.ApplicationWindow):
         cfg["tema"] = self.nomes[self.tema.get_selected()] if self.tema.get_selected() < len(self.nomes) else None
         cfg["fps"] = int(self.fps.get_value())
         cfg["idioma"] = IDIOMAS[self.idioma.get_selected()][0]
+        cfg["contorno"] = self.contorno.get_active()
         cfg["clima"] = self.clima.get_text().strip() or None
         cfg["disco"] = [d for d in self.discos.get_text().split() if "=" in d] or ["C=/"]
         cfg["vmax_rotacao"] = ROTACOES[self.rotacao.get_selected()][0]
@@ -163,7 +169,7 @@ class Janela(Gtk.ApplicationWindow):
 
         def renderizar():
             if cfg["tema"]:
-                return TemaVmax(cfg["tema"], idioma=cfg["idioma"]).previa(EXEMPLO)
+                return TemaVmax(cfg["tema"], idioma=cfg["idioma"], contorno=cfg["contorno"]).previa(EXEMPLO)
             return layout_liketec(1920, 462, EXEMPLO)
 
         def mostrar(img):

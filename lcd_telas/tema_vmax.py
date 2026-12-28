@@ -34,6 +34,13 @@ def cor(valor: str) -> tuple[int, int, int, int]:
     return r, g, b, a
 
 
+def contraste(rgba: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    """Contorno que separa o texto de qualquer fundo: claro para texto escuro, escuro para texto claro."""
+    r, g, b, _ = rgba
+    luminancia = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return (255, 255, 255, 210) if luminancia < 128 else (0, 0, 0, 200)
+
+
 def valor(chave: str, a: Amostra, agora: time.struct_time, idioma: str = "pt"):
     """Valor de uma métrica do VMAX; número, texto ou None quando não há fonte no Linux."""
     pt = idioma == "pt"
@@ -149,7 +156,7 @@ def _formatar(v, chave: str) -> str:
 class TemaVmax:
     """Layout para o lcd-telas: chamável com (largura, altura, amostra), com o próprio intervalo."""
 
-    def __init__(self, nome: str, fps: int = 15, idioma: str = "pt"):
+    def __init__(self, nome: str, fps: int = 15, idioma: str = "pt", contorno: bool = True):
         self.pasta = PASTA_TEMAS / nome
         if not (self.pasta / "Setting.txt").exists():
             raise FileNotFoundError(f"tema VMAX não encontrado: {nome} (disponíveis: {', '.join(listar_temas())})")
@@ -157,6 +164,7 @@ class TemaVmax:
         self.tamanho = (int(self.cabecalho.get("width", 1920)), int(self.cabecalho.get("height", 462)))
         self.fps = fps
         self.idioma = idioma
+        self.contorno = contorno
         self.intervalo = 1 / fps
         self.fontes = Fontes(self.pasta)
         self.imagens = {e.tipo: self._carregar_imagem(e) for e in self.elementos if self._e_imagem(e)}
@@ -204,8 +212,13 @@ class TemaVmax:
             + (f" {unidade}" if unidade else "")
         familia = e.attrs.get("FontFamily", "")
         texto = traducao.sem_acento(texto, lambda c: self.fontes.suporta(familia, c))
-        fonte = self.fontes.fonte(familia, e.num("FontSize", 30))
-        ImageDraw.Draw(camada).text(e.pos, texto, font=fonte, fill=cor(e.attrs.get("Foreground", "#FFFFFFFF")))
+        tamanho = e.num("FontSize", 30)
+        fonte = self.fontes.fonte(familia, tamanho)
+        frente = cor(e.attrs.get("Foreground", "#FFFFFFFF"))
+        extra = {}
+        if self.contorno:
+            extra = {"stroke_width": max(2, round(tamanho / 14)), "stroke_fill": contraste(frente)}
+        ImageDraw.Draw(camada).text(e.pos, texto, font=fonte, fill=frente, **extra)
 
     def _barra(self, camada: Image.Image, e: Elemento, a: Amostra, agora) -> None:
         w, h = round(e.num("maxwidth")), round(e.num("maxheight"))
