@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from . import traducao
-from .midia import Espectro, FundoImagem, FundoVideo
+from .midia import Espectro, FundoImagem, FundoVideo, quadro_unico
 from .telemetria import Amostra
 
 PASTA_TEMAS = Path(__file__).resolve().parent.parent / "temas-vmax"
@@ -269,6 +269,15 @@ class TemaVmax:
                     self._colar(camada, self.imagens[e.tipo], e.pos)
             self._camada, self._chave_camada = camada, chave
         return self._camada
+
+    def previa(self, a: Amostra) -> Image.Image:
+        """Quadro estático do tema (fundo parado, visualizador em repouso), sem threads."""
+        fundo = next((p for p in (self.pasta / "back.mp4", self.pasta / "back.png") if p.exists()), None)
+        quadro = (quadro_unico(fundo, self.tamanho) if fundo else Image.new("RGB", self.tamanho)).convert("RGBA")
+        for e in self.visualizadores:
+            self._visualizador(quadro, e)
+        quadro.alpha_composite(self._camada_estatica(a))
+        return quadro.convert("RGB")
 
     def __call__(self, largura: int, altura: int, a: Amostra) -> Image.Image:
         self.iniciar()

@@ -67,6 +67,27 @@ FIM
     publicar telas-lcd
 }
 
+# Janela de configuração do Liketec; roda no Python da distro, que tem o GTK4.
+atalho_liketec() {
+    py=$( [ -x /usr/bin/python3 ] && echo /usr/bin/python3 || command -v python3 )
+    "$py" -c 'import gi; gi.require_version("Gtk", "4.0")' 2>/dev/null \
+        || { echo "PyGObject/GTK4 ausente no $py; atalho do Liketec ignorado"; return; }
+    raiz=$(dirname "$(dirname "$SCRIPT")")
+    icone=$(instalar_icone liketec)
+    cat > "$APPS/lcd-telas-liketec.desktop" <<FIM
+[Desktop Entry]
+Type=Application
+Name=Painel LCD (Liketec)
+Comment=Escolhe o tema e as opções da tela do gabinete (lcd-telas)
+Exec=env PYTHONPATH="$raiz" $py -m lcd_telas.gui
+Icon=$icone
+Terminal=false
+Categories=System;Monitor;
+StartupWMClass=io.github.pauloborgesccb.LcdTelas
+FIM
+    publicar lcd-telas-liketec
+}
+
 # Substitui o .desktop do hongtai-panel (mesmo id) por um com nome em português e ícone próprio.
 atalho_round5() {
     bin=$(command -v hongtai-panel || echo "$HOME/.local/bin/hongtai-panel")
@@ -98,6 +119,7 @@ case "${1:-ligar}" in
         ;;
     atalho)
         atalho_telas
+        atalho_liketec
         atalho_round5
         ;;
     *)

@@ -26,7 +26,7 @@ cd ~/lcd-telas
 ./instalar.sh
 ```
 
-Ele instala os pacotes (pede a senha do sudo), a regra udev, o ambiente Python, o serviço do Liketec, o hongtai-panel para o Round5 e os atalhos. Depois de copiar os temas do VMAX (seção 3), rode de novo escolhendo o tema e, se quiser, a cidade da previsão do tempo:
+Ele instala os pacotes (pede a senha do sudo), a regra udev, o ambiente Python, o serviço do Liketec, o hongtai-panel para o Round5 e os atalhos. Depois, abra o **Painel LCD (Liketec)** para importar os temas do VMAX, escolher o tema e a cidade da previsão. Também dá pela linha de comando:
 
 ```bash
 ./instalar.sh --tema "Nome do tema" --clima "Sua cidade"
@@ -109,7 +109,21 @@ cd ~/lcd-telas
 
 Os temas, vídeos e fontes do VMAX são dos autores deles e **não** vêm neste repositório.
 
+### Painel LCD (Liketec)
+
+Janela para configurar a tela do gabinete, no estilo do VMAX: escolhe o tema com prévia, quadros por segundo, idioma dos textos, cidade do clima, discos e orientação, e tem o botão **Importar do Windows…** para copiar os temas da pasta `AppData/Local/Vmax/themes`. **Aplicar** salva e reinicia o serviço.
+
+Abra pelo menu (**Painel LCD (Liketec)**, criado por `scripts/telas.sh atalho`) ou:
+
+```bash
+PYTHONPATH=~/lcd-telas /usr/bin/python3 -m lcd_telas.gui
+```
+
+Ela roda no Python da distro, que tem o GTK4 (`python3-gi`, `gir1.2-gtk-4.0`, `python3-pil`). A prévia usa valores de exemplo.
+
 ### Opções
+
+Ficam em `~/.config/lcd-telas/config.json` (o arquivo que a janela edita). Na linha de comando, passam por cima do arquivo:
 
 | Opção | Padrão | O que faz |
 |---|---|---|
@@ -124,7 +138,7 @@ Os temas, vídeos e fontes do VMAX são dos autores deles e **não** vêm neste 
 
 ### Rodar como serviço (inicia no login)
 
-Edite o `--tema` em `systemd/lcd-telas.service` e instale:
+O serviço lê o `config.json`; o `instalar.sh` já faz isto. À mão:
 
 ```bash
 mkdir -p ~/.config/systemd/user
@@ -189,7 +203,7 @@ Com os dois serviços instalados, crie o atalho **Ligar telas LCD**, com ícone 
 ~/lcd-telas/scripts/telas.sh atalho
 ```
 
-Se o hongtai-panel estiver instalado, o mesmo comando cria também **Painel LCD (Round5)**, que abre a interface de personalização do Round5, com ícone próprio e fixado na dock.
+O mesmo comando cria também **Painel LCD (Liketec)** e, se o hongtai-panel estiver instalado, **Painel LCD (Round5)**, cada um com ícone próprio e fixado na dock (COSMIC ou GNOME).
 
 O mesmo script funciona no terminal com `ligar` ou `desligar`.
 

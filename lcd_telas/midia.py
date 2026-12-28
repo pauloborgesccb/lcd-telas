@@ -23,6 +23,18 @@ class FundoImagem:
         pass
 
 
+def quadro_unico(caminho: Path, tamanho: tuple[int, int], segundo: float = 1.0) -> Image.Image:
+    """Um quadro do vídeo (ou a própria imagem), para prévia sem deixar o ffmpeg rodando."""
+    if caminho.suffix.lower() != ".mp4":
+        return FundoImagem(caminho, tamanho).quadro()
+    cmd = ["ffmpeg", "-loglevel", "error", "-ss", str(segundo), "-i", str(caminho), "-frames:v", "1",
+           "-vf", f"scale={tamanho[0]}:{tamanho[1]}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    dados = subprocess.run(cmd, capture_output=True, timeout=15).stdout
+    if len(dados) < tamanho[0] * tamanho[1] * 3:
+        return Image.new("RGB", tamanho)
+    return Image.frombytes("RGB", tamanho, dados[: tamanho[0] * tamanho[1] * 3])
+
+
 class FundoVideo:
     """Decodifica o vídeo em loop no ritmo nativo e guarda só o quadro mais recente."""
 

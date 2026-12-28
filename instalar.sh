@@ -17,7 +17,7 @@ TEMA=""
 CLIMA=""
 ROUND5=1
 SISTEMA=1
-FPS=15
+FPS=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -39,16 +39,16 @@ aviso() { printf '  \033[33m!\033[0m %s\n' "$*"; }
 # -- pacotes do sistema --------------------------------------------------------
 
 pacotes() {
-    # $1 = gerenciador. Base do lcd-telas, depois o que o hongtai-panel precisa (GTK4, GStreamer).
+    # $1 = gerenciador. Base do lcd-telas (com GTK4 da janela), depois o resto do hongtai-panel.
     case "$1" in
-        apt) base="python3 python3-venv ffmpeg pulseaudio-utils fontconfig git"
-             r5="python3-pil python3-psutil python3-serial python3-gi python3-gi-cairo gir1.2-gtk-4.0 gstreamer1.0-pipewire gstreamer1.0-plugins-good" ;;
-        dnf) base="python3 ffmpeg-free pulseaudio-utils fontconfig git"
-             r5="python3-pillow python3-psutil python3-pyserial python3-gobject gtk4 gstreamer1-plugin-pipewire gstreamer1-plugins-good" ;;
-        pacman) base="python ffmpeg libpulse fontconfig git"
-                r5="python-pillow python-psutil python-pyserial python-gobject gtk4 gst-plugin-pipewire gst-plugins-good" ;;
-        zypper) base="python3 ffmpeg pulseaudio-utils fontconfig git"
-                r5="python3-Pillow python3-psutil python3-pyserial python3-gobject typelib-1_0-Gtk-4_0 gstreamer-plugin-pipewire gstreamer-plugins-good" ;;
+        apt) base="python3 python3-venv ffmpeg pulseaudio-utils fontconfig git python3-gi gir1.2-gtk-4.0 python3-pil python3-psutil"
+             r5="python3-serial python3-gi-cairo gstreamer1.0-pipewire gstreamer1.0-plugins-good" ;;
+        dnf) base="python3 ffmpeg-free pulseaudio-utils fontconfig git python3-gobject gtk4 python3-pillow python3-psutil"
+             r5="python3-pyserial gstreamer1-plugin-pipewire gstreamer1-plugins-good" ;;
+        pacman) base="python ffmpeg libpulse fontconfig git python-gobject gtk4 python-pillow python-psutil"
+                r5="python-pyserial gst-plugin-pipewire gst-plugins-good" ;;
+        zypper) base="python3 ffmpeg pulseaudio-utils fontconfig git python3-gobject typelib-1_0-Gtk-4_0 python3-Pillow python3-psutil"
+                r5="python3-pyserial gstreamer-plugin-pipewire gstreamer-plugins-good" ;;
     esac
     [ "$ROUND5" -eq 1 ] && echo "$base $r5" || echo "$base"
 }
@@ -94,8 +94,22 @@ ok "ambiente Python em $DIR/.venv"
 args="--so liketec"
 if [ -n "$TEMA" ]; then
     [ -f "$DIR/temas-vmax/$TEMA/Setting.txt" ] || { echo "tema não encontrado em temas-vmax/: $TEMA" >&2; exit 1; }
-    args="$args --tema \"$TEMA\" --fps $FPS"
 fi
+# Tema, fps e clima vão para ~/.config/lcd-telas/config.json, o mesmo arquivo que a janela edita.
+PYTHONPATH="$DIR" "$DIR/.venv/bin/python" - "$TEMA" "$FPS" "$CLIMA" <<'PY'
+import sys
+from lcd_telas import config
+cfg = config.carregar()
+tema, fps, clima = sys.argv[1:4]
+if tema:
+    cfg["tema"] = tema
+if fps:
+    cfg["fps"] = int(fps)
+if clima:
+    cfg["clima"] = clima
+config.salvar(cfg)
+PY
+ok "configuração em ${XDG_CONFIG_HOME:-$HOME/.config}/lcd-telas/config.json"
 if [ "$ROUND5" -eq 0 ]; then
     # Sem hongtai-panel, o lcd-telas cuida das duas telas; não brigue com um hongtai-panel já instalado.
     if systemctl --user is-enabled hongtai-panel.service >/dev/null 2>&1; then
@@ -104,7 +118,6 @@ if [ "$ROUND5" -eq 0 ]; then
         args="${args#--so liketec}"
     fi
 fi
-[ -z "$CLIMA" ] || args="$args --clima \"$CLIMA\""
 
 unidades="$HOME/.config/systemd/user"
 mkdir -p "$unidades"

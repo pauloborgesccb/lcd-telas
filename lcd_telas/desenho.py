@@ -72,7 +72,7 @@ def layout_liketec(w: int, h: int, a: Amostra) -> Image.Image:
         ("CPU", COR_CPU, f"{a.cpu_uso:.0f}", "%",
          [("Temperatura", f"{a.cpu_temp:.0f}°C", cor_temp(a.cpu_temp)),
           ("Frequência", f"{a.cpu_freq:.2f} GHz", TEXTO)], a.cpu_uso),
-        (f"GPU · {GPU_NOME}", COR_GPU, f"{a.gpu_uso:.0f}", "%",
+        (f"GPU · {GPU_NOME}" if GPU_NOME != "GPU" else "GPU", COR_GPU, f"{a.gpu_uso:.0f}", "%",
          [("Temperatura", f"{a.gpu_temp:.0f}°C", cor_temp(a.gpu_temp)),
           ("Consumo", f"{a.gpu_watts:.0f} W", TEXTO)], a.gpu_uso),
         ("MEMÓRIA", COR_RAM, f"{a.ram_uso:.0f}", "%",

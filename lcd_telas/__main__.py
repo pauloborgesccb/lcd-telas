@@ -7,6 +7,7 @@ import time
 
 import serial
 
+from . import config
 from .clima import Clima
 from .desenho import layout_liketec, layout_round5
 from .tema_vmax import TemaVmax, listar_temas
@@ -69,6 +70,8 @@ def main() -> None:
                    help="mapeia DiskXUsed do VMAX para um ponto de montagem (repetível)")
     p.add_argument("--clima", metavar="CIDADE", help='mínima e máxima do dia pelo Open-Meteo ("Cidade" ou "lat,lon")')
     p.add_argument("--listar-temas", action="store_true")
+    # O arquivo de configuração (editado pela janela) vira o padrão; a linha de comando passa por cima.
+    p.set_defaults(**config.carregar())
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
@@ -79,7 +82,12 @@ def main() -> None:
     signal.signal(signal.SIGTERM, lambda *_: parar.set())
     signal.signal(signal.SIGINT, lambda *_: parar.set())
 
-    layout_vmax = TemaVmax(args.tema, args.fps, args.idioma) if args.tema else layout_liketec
+    layout_vmax = layout_liketec
+    if args.tema:
+        try:
+            layout_vmax = TemaVmax(args.tema, args.fps, args.idioma)
+        except FileNotFoundError as e:
+            log.warning("%s; usando o painel embutido", e)
     estado = Estado()
     telas = [(TelaVmax(rotacao=args.vmax_rotacao), layout_vmax), (TelaHongtai(), layout_round5)]
     if args.so:
