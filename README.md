@@ -104,7 +104,7 @@ Liste e teste:
 ```bash
 cd ~/lcd-telas
 .venv/bin/python -m lcd_telas --listar-temas
-.venv/bin/python -m lcd_telas --so liketec --tema "Nome do tema" --fps 30
+.venv/bin/python -m lcd_telas --so liketec --tema "Nome do tema" --fps 15
 ```
 
 Os temas, vídeos e fontes do VMAX são dos autores deles e **não** vêm neste repositório.
@@ -114,7 +114,7 @@ Os temas, vídeos e fontes do VMAX são dos autores deles e **não** vêm neste 
 | Opção | Padrão | O que faz |
 |---|---|---|
 | `--tema NOME` | nenhum | tema VMAX da pasta `temas-vmax/` |
-| `--fps N` | 15 | quadros por segundo do tema (a tela aguenta 30) |
+| `--fps N` | 15 | quadros por segundo do tema (30 funciona, mas 15 é o padrão por segurança) |
 | `--idioma pt\|original` | `pt` | traduz títulos e dia da semana do tema |
 | `--disco LETRA=PONTO` | `C=/` | o que os campos "Disco C/D/E/F" medem (repetível) |
 | `--clima CIDADE` | nenhum | mínima e máxima do dia pelo [Open-Meteo](https://open-meteo.com) ("Cidade" ou "lat,lon") |

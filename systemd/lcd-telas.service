@@ -6,10 +6,11 @@ After=graphical-session.target
 WorkingDirectory=%h/lcd-telas
 # Troque "Rei" pelo nome de um tema seu (veja: python -m lcd_telas --listar-temas).
 # Sem --tema, o Liketec usa o layout embutido de telemetria.
-ExecStart=%h/lcd-telas/.venv/bin/python -m lcd_telas --so liketec --tema Rei --fps 30
+ExecStart=%h/lcd-telas/.venv/bin/python -m lcd_telas --so liketec --tema Rei --fps 15
 Restart=on-failure
 RestartSec=5
-TimeoutStopSec=5
+# Deixa terminar o quadro em andamento: cortar o JPEG no meio pode travar o firmware.
+TimeoutStopSec=15
 
 [Install]
 WantedBy=default.target

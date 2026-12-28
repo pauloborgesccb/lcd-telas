@@ -17,7 +17,7 @@ TEMA=""
 CLIMA=""
 ROUND5=1
 SISTEMA=1
-FPS=30
+FPS=15
 
 while [ $# -gt 0 ]; do
     case "$1" in
