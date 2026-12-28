@@ -7,6 +7,7 @@ import time
 
 import serial
 
+from .clima import Clima
 from .desenho import layout_liketec, layout_round5
 from .tema_vmax import TemaVmax, listar_temas
 from .telas import Tela, TelaHongtai, TelaVmax
@@ -66,6 +67,7 @@ def main() -> None:
     p.add_argument("--idioma", choices=["pt", "original"], default="pt", help="textos do tema VMAX")
     p.add_argument("--disco", action="append", default=["C=/"], metavar="LETRA=PONTO",
                    help="mapeia DiskXUsed do VMAX para um ponto de montagem (repetível)")
+    p.add_argument("--clima", metavar="CIDADE", help='mínima e máxima do dia pelo Open-Meteo ("Cidade" ou "lat,lon")')
     p.add_argument("--listar-temas", action="store_true")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -85,7 +87,7 @@ def main() -> None:
     for tela, _ in telas:
         tela.intervalo = args.intervalo
 
-    coletor = Coletor(_discos(args.disco))
+    coletor = Coletor(_discos(args.disco), Clima(args.clima) if args.clima else None)
     threads = [threading.Thread(target=coletar, args=(estado, coletor, args.intervalo), daemon=True)]
     threads += [threading.Thread(target=rodar_tela, args=(t, l, estado), name=t.nome) for t, l in telas]
     for t in threads:

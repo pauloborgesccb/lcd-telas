@@ -1,7 +1,7 @@
 """Player de temas do VMAX (Windows): lê o Setting.txt do tema e desenha com a telemetria do Linux.
 
 Elementos suportados: Text, BorderLine (barra), imagem (*.png) e AudioVisualizerControl.
-Clima (LowWeather/Heightweather) não tem fonte no Linux e aparece como "--".
+Clima (LowWeather/Heightweather) vem do Open-Meteo com --clima; sem ele aparece como "--".
 """
 import subprocess
 import time
@@ -46,7 +46,8 @@ def valor(chave: str, a: Amostra, agora: time.struct_time, idioma: str = "pt"):
         "GpuTEC": a.gpu_watts,
         "RamUsage": a.ram_uso,
         "CurrentTimeShut": time.strftime("%H:%M", agora),
-        "CurrentDates": time.strftime("%Y.%m.%d", agora),
+        "CurrentDates": time.strftime("%d/%m/%Y" if pt else "%Y.%m.%d", agora),
+        "LowWeather": a.clima_min, "Heightweather": a.clima_max,
         "WeekDays": (traducao.DIAS if pt else DIAS_EN)[agora.tm_wday],
         "CurrentWeek": (traducao.DIAS_CURTOS if pt else DIAS_ZH)[agora.tm_wday],
     }.get(chave)

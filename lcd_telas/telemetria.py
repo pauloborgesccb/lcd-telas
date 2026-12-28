@@ -35,14 +35,17 @@ class Amostra:
     cpu_watts: float | None = None
     gpu_freq: float = 0.0
     discos: dict = field(default_factory=dict)
+    clima_min: float | None = None
+    clima_max: float | None = None
 
 
 RAPL = Path("/sys/class/powercap/intel-rapl:0/energy_uj")
 
 
 class Coletor:
-    def __init__(self, discos: dict[str, str] | None = None):
+    def __init__(self, discos: dict[str, str] | None = None, clima=None):
         self.discos = discos or {}
+        self.clima = clima
         self._rapl = self._ler_rapl()
         psutil.cpu_percent()
         self._rede = psutil.net_io_counters()
@@ -79,6 +82,9 @@ class Coletor:
         if energia is not None and self._rapl is not None and energia >= self._rapl:
             a.cpu_watts = (energia - self._rapl) / dt / 1e6
         self._rede, self._t, self._rapl = rede, agora, energia
+
+        if self.clima:
+            a.clima_min, a.clima_max = self.clima.minima, self.clima.maxima
 
         for letra, ponto in self.discos.items():
             try:
