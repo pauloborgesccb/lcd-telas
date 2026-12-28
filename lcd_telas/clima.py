@@ -5,6 +5,7 @@ Só a cidade (ou as coordenadas) sai da máquina.
 """
 import json
 import logging
+import re
 import threading
 import urllib.parse
 import urllib.request
@@ -29,10 +30,12 @@ def coordenadas(local: str) -> tuple[float, float]:
             return float(partes[0]), float(partes[1])
         except ValueError:
             pass
-    achados = _json(GEOCODING, {"name": local, "count": 1, "language": "pt", "format": "json"}).get("results")
-    if not achados:
-        raise ValueError(f"cidade não encontrada no Open-Meteo: {local}")
-    return achados[0]["latitude"], achados[0]["longitude"]
+    # "Brasília-DF" ou "Brasília, DF": o geocoding só entende o nome da cidade.
+    for nome in dict.fromkeys([local, re.split(r"\s*[-,/]\s*", local)[0]]):
+        achados = _json(GEOCODING, {"name": nome, "count": 1, "language": "pt", "format": "json"}).get("results")
+        if achados:
+            return achados[0]["latitude"], achados[0]["longitude"]
+    raise ValueError(f"cidade não encontrada no Open-Meteo: {local}")
 
 
 class Clima:
