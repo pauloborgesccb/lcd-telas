@@ -167,6 +167,16 @@ Cada tela só pode ter um programa. Combinação recomendada:
 
 Ou só o `lcd-telas`, sem `--so`, com o layout simples dele no Round5.
 
+### Atalho para ligar e desligar
+
+Com os dois serviços instalados, crie o atalho **Ligar telas LCD** no menu de aplicativos e na área de trabalho (clique direito: **Desligar telas LCD**):
+
+```bash
+~/lcd-telas/scripts/telas.sh atalho
+```
+
+O mesmo script funciona no terminal com `ligar` ou `desligar`.
+
 ## Protocolos (resumo)
 
 - **Liketec / VMAXB16** (`33c3:f101`): identidade com `F0 A5 5A 0F` (responde `VMAXB16<largura>*<altura>...`); depois cada quadro é um JPEG cru 462×1920, enviado pelo menos a cada 3,5 s.
